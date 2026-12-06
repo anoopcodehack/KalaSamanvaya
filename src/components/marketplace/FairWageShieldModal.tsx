@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArtisanProduct } from "@/lib/db/products";
 import {
   X,
@@ -31,6 +31,15 @@ export default function FairWageShieldModal({
   onClose,
   onProceedToCheckout,
 }: FairWageShieldModalProps) {
+  const [testOffer, setTestOffer] = useState<number>(product?.priceINR ?? 1850);
+  const [language, setLanguage] = useState<"kn" | "en">("kn");
+
+  useEffect(() => {
+    if (product) {
+      setTestOffer(product.priceINR);
+    }
+  }, [product]);
+
   if (!isOpen || !product) return null;
 
   const msrp = product.priceINR;
@@ -41,10 +50,6 @@ export default function FairWageShieldModal({
   // Karnataka State Skilled Artisan Living Wage Standard (~₹35 - ₹60/hr depending on master craft complexity)
   const minimumHourlyRate = Math.max(30, Math.round((msrp * 0.65) / hours));
   const absoluteWageFloor = Math.round((hours * minimumHourlyRate * 0.85) + rawMaterialCost);
-
-  // Live offer testing state
-  const [testOffer, setTestOffer] = useState<number>(msrp);
-  const [language, setLanguage] = useState<"kn" | "en">("kn");
 
   const isOfferTooLow = testOffer < absoluteWageFloor;
   const calculatedArtisanPayout = Math.max(0, Math.round(testOffer * 0.746));
