@@ -1,5 +1,6 @@
 import { ARTISAN_PRODUCTS, ArtisanProduct } from "./products";
 import { getMongoDb } from "./mongodb";
+import { ensureDatabaseMigrated } from "./migrations";
 
 export interface OrderItem {
   productId: string;
@@ -26,11 +27,14 @@ export interface CustomerOrder {
   totalArtisanPayoutINR: number;
 }
 
-// Global in-memory singleton to persist across requests in Next.js server runtime
+const READ_CACHE_TTL_MS = 30_000;
+
 interface GlobalDatabase {
   products: ArtisanProduct[];
   orders: CustomerOrder[];
   isMongoInitialized: boolean;
+  productsCacheExpiresAt: number;
+  ordersCacheExpiresAt: number;
 }
 
 const globalForDb = globalThis as unknown as {
@@ -91,100 +95,91 @@ if (!globalForDb.kalaSamanvayaDb) {
       },
     ],
     isMongoInitialized: false,
+    productsCacheExpiresAt: 0,
+    ordersCacheExpiresAt: 0,
   };
 }
 
 export const db = globalForDb.kalaSamanvayaDb;
 
-// Helper query functions with dual MongoDB + Memory Sync
+function sanitizeAndSortProducts(list: ArtisanProduct[]): ArtisanProduct[] {
+  const seenTitles = new Set<string>();
+  const deduped: ArtisanProduct[] = [];
+
+  for (const p of list) {
+    const normTitle = (p.title || "").trim().toLowerCase();
+    if (!seenTitles.has(normTitle)) {
+      seenTitles.add(normTitle);
+      deduped.push(p);
+    }
+  }
+
+  const officialMap = new Map(ARTISAN_PRODUCTS.map((p, idx) => [p.id, idx + 10]));
+  deduped.sort((a, b) => {
+    const rankA = officialMap.get(a.id) ?? 0;
+    const rankB = officialMap.get(b.id) ?? 0;
+    return rankA - rankB;
+  });
+
+  return deduped;
+}
+
 export async function getAllProducts(): Promise<ArtisanProduct[]> {
+  if (db.isMongoInitialized && Date.now() < db.productsCacheExpiresAt && db.products.length > 0) {
+    return db.products;
+  }
+
   try {
     const mongo = await getMongoDb();
     if (mongo) {
+      await ensureDatabaseMigrated(mongo);
       const collection = mongo.collection<ArtisanProduct>("products");
-      
-      // Upsert official curated artisan products with latest authentic images and prices
-      for (const p of ARTISAN_PRODUCTS) {
-        await collection.updateOne(
-          { id: p.id },
-          { $set: p },
-          { upsert: true }
-        );
-      }
+      const mongoProducts = await collection.find({}).toArray();
 
-      // Purge any stale legacy test products or fixtures from MongoDB
-      const validIds = ARTISAN_PRODUCTS.map((p) => p.id);
-      await collection.deleteMany({
-        $or: [
-          { imageUrl: { $regex: "images.unsplash.com" } },
-          { title: { $regex: "Test|Mohammad Abdul Rauf|Container|Basavaraj Kumbhar", $options: "i" } },
-          { id: { $regex: "^prod-test", $options: "i" } },
-          { id: { $nin: validIds }, priceINR: { $in: [3400, 1200] } }
-        ]
-      });
-
-      let mongoProducts = await collection.find({}).toArray();
       if (mongoProducts.length > 0) {
-        // Title deduplication: If any products share the exact same title, retain only 1 and purge duplicates
-        const seenTitles = new Set<string>();
-        const dedupedProducts: typeof mongoProducts = [];
-        const duplicateIdsToDelete: string[] = [];
-
-        for (const p of mongoProducts) {
-          const normTitle = (p.title || "").trim().toLowerCase();
-          if (!seenTitles.has(normTitle)) {
-            seenTitles.add(normTitle);
-            dedupedProducts.push(p);
-          } else {
-            duplicateIdsToDelete.push(p.id);
-          }
-        }
-
-        if (duplicateIdsToDelete.length > 0) {
-          await collection.deleteMany({ id: { $in: duplicateIdsToDelete } }).catch(() => {});
-        }
-
-        mongoProducts = dedupedProducts;
-
-        // Canonical ordering: User uploaded listings first, followed by curated catalog in order
-        const officialMap = new Map(ARTISAN_PRODUCTS.map((p, idx) => [p.id, idx + 10]));
-        mongoProducts.sort((a, b) => {
-          const rankA = officialMap.get(a.id) ?? 0;
-          const rankB = officialMap.get(b.id) ?? 0;
-          return rankA - rankB;
-        });
-
-        db.products = mongoProducts;
-        return mongoProducts;
+        const sorted = sanitizeAndSortProducts(mongoProducts);
+        db.products = sorted;
+        db.isMongoInitialized = true;
+        db.productsCacheExpiresAt = Date.now() + READ_CACHE_TTL_MS;
+        return sorted;
       }
     }
   } catch (err) {
     console.warn("MongoDB read failed, using memory fallback:", err);
   }
+
   return db.products.filter(
     (p) => !p.title.toLowerCase().includes("test") && !p.id.toLowerCase().startsWith("prod-test")
   );
 }
 
 export async function getProductById(id: string): Promise<ArtisanProduct | undefined> {
+  const cached = db.products.find((p) => p.id === id);
+  if (cached && Date.now() < db.productsCacheExpiresAt) {
+    return cached;
+  }
+
   try {
     const mongo = await getMongoDb();
     if (mongo) {
       const prod = await mongo.collection<ArtisanProduct>("products").findOne({ id });
       if (prod) return prod;
     }
-  } catch (err) {
+  } catch {
     // Fallback to memory
   }
-  return db.products.find((p) => p.id === id);
+  return cached;
 }
 
 export async function addProduct(product: ArtisanProduct): Promise<ArtisanProduct> {
   db.products.unshift(product);
+  db.productsCacheExpiresAt = 0;
+
   try {
     const mongo = await getMongoDb();
     if (mongo) {
-      await mongo.collection("products").insertOne(product as any);
+      await ensureDatabaseMigrated(mongo);
+      await mongo.collection("products").insertOne(product as never);
     }
   } catch (err) {
     console.warn("MongoDB write failed, preserved in memory:", err);
@@ -194,6 +189,8 @@ export async function addProduct(product: ArtisanProduct): Promise<ArtisanProduc
 
 export async function deleteProduct(id: string): Promise<boolean> {
   db.products = db.products.filter((p) => p.id !== id);
+  db.productsCacheExpiresAt = 0;
+
   try {
     const mongo = await getMongoDb();
     if (mongo) {
@@ -207,17 +204,24 @@ export async function deleteProduct(id: string): Promise<boolean> {
 }
 
 export async function getAllOrders(): Promise<CustomerOrder[]> {
+  if (db.isMongoInitialized && Date.now() < db.ordersCacheExpiresAt && db.orders.length > 0) {
+    return db.orders;
+  }
+
   try {
     const mongo = await getMongoDb();
     if (mongo) {
+      await ensureDatabaseMigrated(mongo);
       const collection = mongo.collection<CustomerOrder>("orders");
       const count = await collection.countDocuments();
       if (count === 0 && db.orders.length > 0) {
-        await collection.insertMany(db.orders as any);
+        await collection.insertMany(db.orders as never);
       }
-      const mongoOrders = await collection.find({}).sort({ _id: -1 }).toArray();
+      const mongoOrders = await collection.find({}).sort({ createdAt: -1, _id: -1 }).toArray();
       if (mongoOrders.length > 0) {
         db.orders = mongoOrders;
+        db.isMongoInitialized = true;
+        db.ordersCacheExpiresAt = Date.now() + READ_CACHE_TTL_MS;
         return mongoOrders;
       }
     }
@@ -229,18 +233,21 @@ export async function getAllOrders(): Promise<CustomerOrder[]> {
 
 export async function createOrder(order: CustomerOrder): Promise<CustomerOrder> {
   db.orders.unshift(order);
-  // Deduct stock in memory
+  db.ordersCacheExpiresAt = 0;
+  db.productsCacheExpiresAt = 0;
+
   for (const item of order.items) {
     const prod = db.products.find((p) => p.id === item.productId);
     if (prod && prod.stockAvailable >= item.quantity) {
       prod.stockAvailable -= item.quantity;
     }
   }
+
   try {
     const mongo = await getMongoDb();
     if (mongo) {
-      await mongo.collection("orders").insertOne(order as any);
-      // Deduct stock in Mongo
+      await ensureDatabaseMigrated(mongo);
+      await mongo.collection("orders").insertOne(order as never);
       for (const item of order.items) {
         await mongo.collection("products").updateOne(
           { id: item.productId },
