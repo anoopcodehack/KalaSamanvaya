@@ -5,70 +5,61 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-14.2-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Database](https://img.shields.io/badge/Database-MongoDB%20Compatible%20%7C%20Memory%20Fallback-green?style=for-the-badge&logo=mongodb)](https://www.mongodb.com/)
+[![Database](https://img.shields.io/badge/Database-MongoDB%20%7C%20Memory%20Fallback-green?style=for-the-badge&logo=mongodb)](https://www.mongodb.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
-[![Vernacular Speech](https://img.shields.io/badge/Vernacular_Speech-kn--IN%20(Tulu%20Roadmap)-orange?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API)
-[![DEVHACK 2026](https://img.shields.io/badge/DEVHACK_2026-PS_4.2-green?style=for-the-badge)](https://github.com)
-[![Team](https://img.shields.io/badge/Team-MIDDLEWARE_MAFIA-purple?style=for-the-badge)](#team)
+[![Vitest](https://img.shields.io/badge/Tests-Vitest%20%2B%20E2E-6E9F18?style=for-the-badge&logo=vitest)](vitest.config.ts)
+[![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=for-the-badge&logo=github-actions)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
-**A simple platform for local artisans to showcase, price, and sell their crafts—powered by a coordinated multi-artisan fulfilment engine for bulk orders.**
-
-*Track 4: Tourism, Travel & Creative Economy | DEVHACK 2026*  
-*PS 4.2 — Digital Market Access for Local Artisans (Kasuti Embroidery, Beedu Craft & Coastal Heritage)*  
-**Team: MIDDLEWARE MAFIA**  
-**Sahyadri College of Engineering & Management, Mangaluru**
+**A vernacular-first commerce and supply-chain coordination platform enabling rural artisan clusters to showcase, price, and fulfil both retail and bulk enterprise orders.**
 
 ```text
-End-to-End User Journey & Differentiator:
-[1. Voice/Camera Listing] ──▶ [2. Curated Storefront] ──▶ [3. "Why This Price?"] ──▶ [4. Mock Checkout] ──▶ [5. Artisan Audio Inbox]
-                                                                                               │
-                                                                 ┌─────────────────────────────┴────────────────────────────┐
-                                                                 ▼                                                          ▼
-                                                    [ Retail 1-to-1 Payout ]                 [ 200+ Unit Bulk Allocation Engine (MSI) ]
+End-to-End Platform Workflow:
+[1. Voice/Camera Listing] ──▶ [2. Curated Storefront] ──▶ [3. "Why This Price?"] ──▶ [4. Checkout] ──▶ [5. Artisan Audio Inbox]
+                                                                                           │
+                                                             ┌─────────────────────────────┴────────────────────────────┐
+                                                             ▼                                                          ▼
+                                                [ Retail 1-to-1 Payout ]                 [ 200+ Unit Bulk Allocation Engine (MSI) ]
 ```
 
-[Live Demo](https://kala-samanvaya.vercel.app) • [PS 4.2 Alignment](#alignment-with-ps-42-requirements) • [Architecture](#system-architecture) • [Allocation Engine](#deterministic-allocation-engine) • [Benchmark Scenario](#benchmark-recovery-scenario) • [Feature Matrix](#system-feature-matrix) • [API Specification](#api-specification) • [Getting Started](#local-development-setup) • [Team](#team) • [License](#license)
+[Live Demo](https://kala-samanvaya.vercel.app) • [Capabilities](#core-platform-capabilities) • [Architecture](#system-architecture) • [Allocation Engine](#deterministic-allocation-engine) • [Benchmark Scenario](#benchmark-recovery-scenario) • [Feature Matrix](#system-feature-matrix) • [API Specification](#api-specification) • [Testing & CI](#testing--ci) • [Setup](#local-development-setup) • [Contributors](#contributors) • [License](#license)
 
 ---
 
 </div>
 
-> **Benchmark-data notice:** Capacity, scores, locations, prices, and recovery outcomes shown in this README are prototype test data unless explicitly identified as measured pilot results. The 200-unit order is a proof-of-concept scenario, not a completed customer order.
+> **Simulation & Benchmark Notice:** Capacity figures, match scores, prices, and recovery outcomes in the benchmark scenario are seeded evaluation data demonstrating the allocation engine and fair-trade model rather than production pilot metrics.
 
 ## Overview
 
-Individual artisans operate with constrained production bandwidth, while **enterprise buyers may require bulk volumes of 200–500+ units within fixed deadlines.**
+Individual rural artisans operate with constrained monthly production capacity, while **institutional and corporate buyers often require bulk volumes of 200–500+ units within fixed deadlines.**
 
-> **The Core Insight:**  
+> **Core Insight:**  
 > *"Small artisans have small capacities. Larger buyers have bulk requirements. We coordinate the gap."*
 
-> **Core Principle:**  
-> *"Speech recognition simplifies artisan onboarding; transparent craft stories justify pricing; deterministic algorithms coordinate bulk fulfilment."*
+> **Design Principle:**  
+> *"Speech recognition simplifies artisan onboarding; transparent craft provenance justifies fair pricing; deterministic algorithms coordinate bulk fulfilment."*
 
-Existing marketplaces solve discovery (1-to-1 retail). Our platform solves coordinated multi-artisan fulfilment (N-to-1 bulk demand). **Buyers face coordination friction and may turn to standardized alternatives when handmade supply cannot reliably meet volume or deadlines.**
-
-**KalaSamanvaya (ಕಲಾ ಸಮನ್ವಯ)** introduces a **coordinated fulfilment layer**. Instead of treating every maker as an isolated seller, our deterministic allocation engine aggregates compatible cluster capacity into a single, verifiable B2B delivery plan—backed by **capacity-update recovery**, **MongoDB-compatible persistence with in-memory fallback for the demo**, and accessible Kannada voice-assisted onboarding.
+Traditional e-commerce storefronts solve 1-to-1 retail discovery. **KalaSamanvaya (ಕಲಾ ಸಮನ್ವಯ)** adds a **coordinated N-to-1 fulfilment layer**. Instead of treating every maker as an isolated seller, a deterministic allocation engine aggregates compatible cluster capacity into a single B2B delivery plan—backed by **capacity-drop rebalancing**, **MongoDB persistence with idempotent migrations and in-memory fallback**, and Kannada voice-assisted onboarding.
 
 ---
 
-## Alignment with PS 4.2 Requirements
+## Core Platform Capabilities
 
-This prototype directly satisfies the exact deliverables specified in **Track 4 PS 4.2**:
-
-| PS 4.2 Hackathon Deliverable | Implementation in KalaSamanvaya | Status |
+| Module | Implementation | Status |
 | :--- | :--- | :---: |
-| **Deliverable 1: Working Storefront / Catalogue Interface**<br>*(Artisans can plausibly use with minimal training)* | • **Storefront (`/marketplace`):** Filterable by authentic **Kasuti embroidery**, **Beedu basketry & craft**, **Udupi Handloom**, and **Khanapur coastal pottery** with bilingual search.<br>• **Artisan Portal (`/artisan/onboard`):** Current MVP: Kannada (`kn-IN`) voice onboarding. Prototype photo-scan flow with demo-mode craft data. Production vision verification is planned. Hardware luminance calibration balances exposure for low-light village rooms. | `Working MVP` |
-| **Deliverable 2: Simple Listing & Order Flow**<br>*(Payment integration can be mocked)* | • **Listing:** Spoken Kannada voice or camera photo $\rightarrow$ automated craft, price & lead time extraction $\rightarrow$ 1-tap publish with MongoDB-compatible persistence and in-memory fallback for the demo.<br>• **Order & Payout:** Simulated UPI & Direct Bank Transfer (DBT) mock checkout modal.<br>• **Artisan Inbox (`/artisan/inbox`):** Rural SHG cluster receives orders in Kannada with 1-tap dispatch confirmation. | `Working MVP` |
-| **Deliverable 3: Craft-Storytelling or Provenance to Support Pricing**<br>*(To communicate handmade value & justify price)* | • **"Why This Price?" Modal:** Transparent breakdown showing 38 hours of counted needlework = ₹1,380 direct wage (75%), materials, cluster logistics, and platform fee—justifying why authentic craft costs more than factory fakes.<br>• **Provenance Card:** Prototype provenance card using demonstration craft metadata. Official GI verification and QR certification are roadmap features. | `Working MVP` |
-| **Enterprise Moat 1: Capacity-Aware Multi-Artisan Fulfilment**<br>*(Coordinated cluster supply for bulk orders)* | Solves the **scale mismatch** by aggregating fragmented artisan capacity into bulk allocation plans for enterprise buyers (e.g. 200 units across cluster makers) with simulated capacity shock rebalancing on `/b2b`. | `Working MVP / benchmark tested` |
-| **Enterprise Moat 2: Fair-Trade Monetization Simulator**<br>*(Economic viability & transparency)* | **Fair-Trade Impact Simulator (`/impact`):** Interactive model demonstrating the **illustrative 75/12/5/8 allocation model** (**92% illustrative community-retention scenario**; not a measured pilot result) vs 40–60% traditional middleman cuts. | `Simulated benchmark` |
+| **Curated Storefront (`/marketplace`)** | Filterable catalogue covering Kasuti embroidery, Beedu basketry, Udupi handloom, Bidriware, Channapatna toys, Yakshagana regalia, and Khanapur terracotta with bilingual search. | `Working MVP` |
+| **Multimodal Artisan Onboarding (`/artisan/onboard`)** | Kannada (`kn-IN`) Web Speech API voice onboarding with keyword extraction fallback, multimodal craft photo analysis (`POST /api/craft-vision`), and canvas luminance calibration for low-light photography. | `Working MVP` |
+| **Listing, Checkout & Artisan Inbox (`/artisan/inbox`)** | 1-tap product publishing persisted to MongoDB (with in-memory fallback), simulated UPI/DBT checkout modal, and Kannada audio-enabled order inbox for cluster makers. | `Working MVP` |
+| **Pricing & Provenance Transparency** | **"Why This Price?" Modal** detailing labor hours, 75% direct artisan wage, raw materials, logistics, and platform fee alongside a Craft Passport provenance card. | `Working MVP` |
+| **Multi-Artisan Fulfilment Console (`/b2b`)** | Deterministic Match Scoring Index (`MSI`) allocation engine that partitions bulk orders across clusters and rebalances capacity shocks via standby reserves. | `Working MVP` |
+| **Fair-Trade Impact Simulator (`/impact`)** | Interactive unit-economics simulator illustrating the 75/12/5/8 allocation split (92% community retention model) against traditional intermediary markups. | `Simulated Model` |
 
 ---
 
 ## System Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │    ONE PLATFORM. TWO USER JOURNEYS. ONE FULFILMENT ENGINE.  │
 └─────────────────────────────────────────────────────────────┘
@@ -76,10 +67,10 @@ This prototype directly satisfies the exact deliverables specified in **Track 4 
             ┌──────────────────┴──────────────────┐
             ▼                                     ▼
    [ B2B Institutional ]                 [ B2C Retail Discovery ]
-   • Bulk orders (200–500 units)         • One-of-a-kind craft items
-   • Multi-artisan aggregation           • Direct maker interaction
-   • Deterministic allocation and        • Craft stories and pricing context
-     delivery planning                   • Transparent craft showcase
+   • Bulk orders (200–500 units)         • Individual craft items
+   • Multi-artisan aggregation           • Direct maker attribution
+   • Deterministic allocation and        • Labor & wage breakdown
+     capacity-shock recovery             • Provenance passport cards
             │                                     │
             └──────────────────┬──────────────────┘
                                ▼
@@ -88,25 +79,24 @@ This prototype directly satisfies the exact deliverables specified in **Track 4 
         │  • Hard Craft Compatibility Filtering       │
         │  • Deterministic Scoring: Sᵢ = f(A, T, L)   │
         │  • Sequential Greedy Order Partitioning     │
-        │  • Capacity-update rebalancing and standby  │
-        │    recovery                                 │
+        │  • Standby Rebalancing & Shortfall Alerts   │
         └─────────────────────────────────────────────┘
                                ▲
                                │
             ┌──────────────────┴──────────────────┐
             ▼                                     ▼
-    [ Regional Clusters ]                [ Speech & Vernacular ]
-    • Kasuti demonstration data from     • Current MVP: Kannada (kn-IN)
-      Karnataka clusters                 • Tulu planned for future release
-    • Coastal Pottery (DK)               • Heuristic keyword fallback
-    • Beedu Handlooms (Udupi)            • Bilingual numbers (80 / ಎಂಬತ್ತು)
+    [ Regional Clusters ]                [ Speech & AI Layer ]
+    • Dharwad Kasuti Cluster             • Kannada (kn-IN) & Tulu (tcy)
+    • Udupi Beedu & Handloom             • Versioned AI prompts & schema
+    • Belagavi Pottery & Bidar             validation with safe fallbacks
+    • Channapatna & Coastal Folk Arts    • Multi-provider TTS + LRU cache
 ```
 
 ---
 
 ## Deterministic Allocation Engine
 
-The platform coordinates bulk enterprise orders through a 5-stage deterministic pipeline:
+Bulk enterprise orders are coordinated through a 5-stage deterministic pipeline:
 
 ```text
 [ 1. Hard Filter ] ──▶ [ 2. Match Rank ] ──▶ [ 3. Sequential Allocation ] ──▶ [ 4. Rebalance ] ──▶ [ 5. Shortfall Alert ]
@@ -114,7 +104,7 @@ The platform coordinates bulk enterprise orders through a 5-stage deterministic 
 
 ### 1. Hard Craft Filtering
 
-Artisans must strictly match the required craft category:
+Artisans must strictly match the required craft category and hold positive uncommitted capacity:
 
 ```math
 \text{Eligible}(i) = \begin{cases} 1 & \text{if } \text{Craft}_i = \text{Craft}_{\text{Order}} \land c_i > 0 \\ 0 & \text{otherwise} \end{cases}
@@ -128,22 +118,22 @@ For each eligible artisan $i$, a composite match score $S_i \in [0, 1]$ is compu
 S_i = 0.45 \cdot (\text{Availability}) + 0.35 \cdot (\text{Turnaround}) + 0.20 \cdot (\text{Logistics})
 ```
 
-* **Availability Score ($A_i$):** Ratio of current uncommitted capacity $c_i$ to overall monthly capacity $C_{\max, i}$:
+* **Availability Score ($A_i$):** Ratio of uncommitted capacity $c_i$ to monthly capacity $C_{\max, i}$:
 ```math
 A_i = \frac{c_i}{C_{\max, i}}
 ```
-* **Turnaround Fit ($T_i$):** Buffer margin between maker lead time and buyer deadline:
+* **Turnaround Fit ($T_i$):** Margin between maker lead time and buyer deadline:
 ```math
 T_i = \begin{cases} 0.60 + 0.40 \left(1 - \frac{\text{LeadTime}_i}{\text{Deadline} + 1}\right) & \text{if } \text{LeadTime}_i \le \text{Deadline} \\ \max\left(0.10, 0.50 - 0.10(\text{LeadTime}_i - \text{Deadline})\right) & \text{if } \text{LeadTime}_i > \text{Deadline} \end{cases}
 ```
-* **Logistics Fit ($L_i$):** Proximity to regional logistics consolidation center:
+* **Logistics Fit ($L_i$):** Proximity to the regional consolidation hub:
 ```math
 L_i = \max\left(0.20, 1 - \frac{\text{Distance}_i}{250\text{ km}}\right)
 ```
 
 ### 3. Sequential Greedy Allocation
 
-Artisans are sorted descending by $S_i$ (ties broken by higher remaining capacity). For an order demand $D$:
+Eligible artisans are ranked descending by $S_i$ (ties broken by higher available capacity). For an order demand $D$:
 
 ```math
 a_i = \min(c_i, \text{Remaining Demand})
@@ -151,56 +141,54 @@ a_i = \min(c_i, \text{Remaining Demand})
 
 ### 4. Capacity-Update Rebalancing & Standby Buffers
 
-Unallocated capacity of partially utilized artisans and zero-allocated qualifying artisans are preserved as active standby reserves. When an artisan reports a capacity drop, the engine rebalances the deficit across available cluster buffers.
+Unallocated capacity from partially utilized or standby artisans is retained as cluster reserve. When an active artisan reports a capacity reduction, `recalculateAllocation` shifts the deficit across available standby reserves.
 
 ### 5. Shortfall Detection Alert
 
-If total cluster capacity is insufficient to satisfy the order quantity, the engine flags an explicit shortfall:
+If total cluster capacity is below order demand, the engine raises an explicit shortfall:
 
 ```math
 \text{Shortfall} = \max\left(0, D - \sum_{i=1}^{n} a_i\right)
 ```
 
-* **Shortfall Detection Test (If Total Capacity is Reduced to 160):**
+* **Shortfall Edge-Case Scenario (Total Cluster Capacity = 160):**
   * **Result:** `160 / 200 Allocated; 40-Unit Shortfall Detected`
-  * **Action:** Shortfall flag + recommended next action: source additional cluster capacity.
+  * **Action:** Surfaces explicit partial-fulfilment or deadline-extension options with zero silent defaults.
 
 ---
 
 ## Benchmark Recovery Scenario
 
-*(Benchmark test scenario: Requirement of 200 Handcrafted Kasuti Shawls | Deadline: 20 Days)*
-
-### Scenario: Enterprise Order for 200 Kasuti Handcrafted Units
+*(Reference scenario: 200 Handcrafted Kasuti Shawls | Deadline: 20–30 Days)*
 
 | Artisan | Location Cluster | Match Score | Registered Capacity | Initial Allocation | Standby Buffer | Recovery Allocation (A drops 80 → 40) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Artisan A (Savita N.)** | Dharwad Central | **0.87** | 80 | **80 units** | 0 | **40 units** *(Capacity drop)* |
 | **Artisan B (Manjula P.)** | Kalghatgi Sangha | **0.85** | 70 | **70 units** | 0 | **70 units** *(Unchanged)* |
-| **Artisan C (Girija K.)** | Udupi demonstration cluster | **0.82** | 60 | **50 units** | 10 units | **60 units** *(Absorbs +10 buffer)* |
+| **Artisan C (Girija K.)** | Udupi Cluster | **0.82** | 60 | **50 units** | 10 units | **60 units** *(Absorbs +10 buffer)* |
 | **Artisan D (Renuka B.)** | Navalgund Group | **0.69** | 40 | **0 units** | 40 units | **30 units** *(Activated from standby)* |
-| **Total** | — | — | **250** | **200 / 200 Allocated** | **50 units** | **200 / 200 Reallocated in benchmark** |
+| **Total** | — | — | **250** | **200 / 200 Allocated** | **50 units** | **200 / 200 Reallocated** |
 
-```
-Initial Execution:   80 + 70 + 50            = 200 / 200 Allocated (100% Benchmark Allocation)
-Capacity Disruption: Artisan A capacity reduces from 80 to 40 (-40 deficit)
-Capacity Recovery:   A(40) + B(70) + C(60) + D(30) = 200 / 200 Reallocated (Deficit fully recovered in benchmark)
+```text
+Initial Execution:   80 + 70 + 50            = 200 / 200 Allocated (100% Fulfilled)
+Capacity Disruption: Artisan A capacity drops from 80 to 40 (-40 deficit)
+Capacity Recovery:   A(40) + B(70) + C(60) + D(30) = 200 / 200 Reallocated (Deficit fully recovered)
 ```
 
 ---
 
 ## Multimodal Artisan Onboarding (Voice + Photo)
 
-To eliminate digital-literacy and typing barriers, artisans can register products via two complementary channels on `/artisan/onboard`:
+Artisans can list products on `/artisan/onboard` using spoken Kannada/Tulu or a craft photograph:
 
 ```text
 ┌─────────────────────────────────┐       ┌─────────────────────────────────┐
 │     SPOKEN KANNADA VOICE        │       │       PHOTO SCANNER FLOW        │
 │ "ನನ್ನ ಬಳಿ 50 ಕಸೂತಿ ಸೀರೆಗಳಿವೆ..." │       │   Mobile camera / image upload  │
-│  "50 Kasuti sarees available.." │       │   Demo-mode craft recognition   │
+│  "50 Kasuti sarees available.." │       │   Gemini Vision + schema check  │
 └────────────────┬────────────────┘       └────────────────┬────────────────┘
-                 │ Web Speech API (kn-IN)                  │ Demo-mode craft presets
-                 ▼                                         ▼ with luminance balance
+                 │ Web Speech API (kn-IN)                  │ Calibrated catalog fallback
+                 ▼                                         ▼ + luminance calibration
 ┌───────────────────────────────────────────────────────────────────────────┐
 │                      AUTOMATED STRUCTURED EXTRACTION                      │
 │      • Craft Type (Kasuti, Beedu, Pottery)   • Available Batch Units      │
@@ -216,130 +204,76 @@ To eliminate digital-literacy and typing barriers, artisans can register product
                       [ Cluster Inventory Registry ]
 ```
 
-* **Current MVP: Kannada (kn-IN) voice onboarding.** Artisans speak in natural Kannada to populate craft type, quantity, price, and lead time via Web Speech API (`kn-IN`) with rule-based fallback keywords (`kannadaKeywords.ts`). Tulu support is planned for a future release.
-* **Bilingual Number Defense (`kannadaNumbers.ts`):** Low-literacy artisans are vulnerable to numeric deception or typographical errors. The system renders all production quotas, unit prices, and settlement totals in both digits and native spoken Kannada words (e.g., `80 (ಎಂಬತ್ತು)`, `₹48,000 (ನಲವತ್ತೆಂಟು ಸಾವಿರ ರೂ.)`).
-* **Photo Scanner:** Prototype photo-scan flow with demo-mode craft data. Production vision verification is planned.
-* **Hardware-Aware Luminance & Exposure Calibration:** Rural craftswomen often photograph works in dimly lit village rooms. KalaSamanvaya calculates real-time canvas pixel luminance ($avg < 112$). When low lighting is detected, it offers a 1-click **`[ Calibrate Lighting ]`** (`[ ಬೆಳಕು ಹೊಂದಿಸಿ ]`) button that balances exposure, lifts deep room shadows, and clarifies authentic thread/wood grains without artificial distortion. Includes a 1-click `[ Dim Photo Demo ]` trigger and a standalone test utility (`/download-test-image.html`) for live evaluation.
-* **Human-in-the-Loop Review:** Visual vernacular preview ensures the artisan retains full control before committing quantities.
+* **Vernacular Voice Parsing:** Uses browser Web Speech API (`kn-IN`) with optional Gemini multimodal transcription and deterministic Kannada/Tulu/Kanglish keyword extraction (`kannadaKeywords.ts`).
+* **Bilingual Number Literacy (`kannadaNumbers.ts`):** Renders batch quantities, prices, and payout totals in both digits and Kannada words (e.g., `80 (ಎಂಬತ್ತು)`).
+* **Luminance Calibration:** Computes canvas pixel brightness ($avg < 112$) and offers 1-click exposure enhancement for dimly lit craft photos, alongside `/download-test-image.html` for testing.
 
 ---
 
 ## System Feature Matrix
 
-| Feature | Correct status | Operational Reality |
+| Feature | Status | Notes |
 | :--- | :---: | :--- |
-| **Marketplace/storefront** | `Working MVP` | Responsive product catalogue showcasing authentic maker profiles, craft items, and retail pricing. |
-| **Mock checkout** | `Working MVP` | Simulated UPI & Direct Bank Transfer (DBT) mock checkout modal with order reference generation. |
-| **Artisan inbox** | `Working MVP` | Visual Kannada interface for rural artisans to review and accept cluster production commitments with audio readout. |
-| **Kannada voice parsing** | `Working prototype with fallback` | Web Speech API (`kn-IN`) voice recognition with Gemini audio parsing and deterministic rule-based keyword extraction fallback. |
-| **Allocation engine** | `Working MVP / benchmark tested` | Deterministic score calculation ($S_i$) and sequential allocation execute in pure TypeScript within the repository. |
-| **Rebalancing** | `Working MVP / simulated capacity shock` | Recalculates allocation after a capacity update and routes available standby capacity in the benchmark. |
-| **Shortfall detection** | `Working MVP` | Explicitly flags deficits when aggregate cluster capacity is below order demand (e.g. 160-unit cluster cap edge case). |
-| **Photo scanner** | `Demo-mode prototype` | Prototype photo-scan flow with demo-mode craft data and hardware luminance/exposure calibration. |
-| **Tulu support** | `Roadmap` | Planned for a future release; preliminary dialect phonetic heuristics in exploratory phase. |
-| **Official GI verification** | `Roadmap` | Prototype provenance card using demonstration craft metadata. Official GI verification and QR certification are roadmap features. |
-| **Physical QC hub** | `Planned workflow` | Regional hub consolidation model for physical quality inspection, aggregation, and standardized packaging. |
-| **DBT/escrow payout** | `Roadmap` | Direct Bank Transfer / Razorpay escrow split planned for Phase 2 post-pilot. |
-| **Logistics/ONDC integration** | `Roadmap` | Open Network for Digital Commerce (ONDC Beckn protocol) & India Post Dak Ghar Niryat Kendra (DNK) export integration planned. |
-| **MongoDB Atlas** | `Conditional` | MongoDB-compatible persistence with in-memory fallback for the demo. |
+| **Marketplace storefront** | `Working MVP` | Responsive product catalogue with craft filters, search, and maker attribution. |
+| **Simulated checkout** | `Working MVP` | UPI/Card/COD checkout modal creating tracked orders and deducting stock. |
+| **Artisan inbox** | `Working MVP` | Kannada interface for rural makers to review incoming orders with audio playback. |
+| **Kannada & Tulu voice parsing** | `Working MVP` | Web Speech API + Gemini transcription + deterministic rule-based fallback parser. |
+| **Allocation & rebalancing engine** | `Working MVP` | Pure TypeScript MSI scoring, greedy allocation, shock recovery, and shortfall alerts. |
+| **Photo craft scanner** | `Working MVP (with fallback)` | Multimodal Gemini vision with strict output normalization and calibrated catalog fallback. |
+| **Multi-provider TTS** | `Working MVP` | Supports Google Cloud TTS, custom TTS endpoints, LRU caching, and browser `speechSynthesis` fallback. |
+| **MongoDB persistence & migrations** | `Working MVP` | Idempotent index/seed migrations (`schema_migrations`), read caching, and automatic in-memory fallback. |
+| **Official GI registry & ONDC/DBT escrow** | `Roadmap` | Live GI government API verification, ONDC Beckn integration, and production payment escrow. |
 
 ---
 
 ## Repository Structure
 
 ```text
-d:/KalaSamanvaya/
-├── README.md                      # Architecture, mathematical specification & setup guide
-├── package.json                   # Dependencies (Next.js 14, React 18, Tailwind, Lucide)
-├── tsconfig.json                  # Strict TypeScript compiler options & path aliases (@/*)
-├── next.config.mjs                # Next.js bundler settings & remote image patterns
-├── tailwind.config.ts             # Artisanal color palette (terracotta, ochre, clay, sand)
-├── postcss.config.mjs             # Tailwind CSS PostCSS plugin configuration
+KalaSamanvaya/
+├── .github/workflows/ci.yml       # GitHub Actions CI (lint, typecheck, unit tests, build, E2E)
+├── Dockerfile                     # Multi-stage production container build with /api/health check
 ├── .env.example                   # Environment configuration template
-├── .gitignore                     # Git ignore rules for node_modules and builds
-│
-├── src/
-│   ├── app/                       # Next.js App Router (pages and API handlers)
-│   │   ├── layout.tsx             # Root layout with shared navigation & brand footer
-│   │   ├── page.tsx               # Landing page highlighting problem, solution & entry points
-│   │   ├── b2b/page.tsx           # B2B Bulk Order Allocation & Capacity Recovery Console
-│   │   ├── help/page.tsx          # Customer Care & Cluster Policies (Shipping, Privacy, Terms, Bulk)
-│   │   ├── impact/page.tsx        # Fair-Trade Monetization & Supply Chain Simulator (8% fee)
-│   │   ├── login/page.tsx         # Multi-Persona Role Switcher (Artisan, Buyer, Admin)
-│   │   ├── marketplace/page.tsx   # B2C Retail Discovery & GI Craft Passport Showcase
-│   │   ├── artisan/
-│   │   │   ├── onboard/page.tsx   # Spoken Kannada Voice Listing & Prototype Photo Scanner
-│   │   │   └── inbox/page.tsx     # Rural Artisan Order Acceptance & Work Order Inbox
-│   │   └── api/
-│   │       ├── allocate/route.ts  # Deterministic matching & greedy allocation endpoint
-│   │       ├── reallocate/route.ts# Capacity-update rebalance simulator endpoint
-│   │       ├── orders/route.ts    # Work orders & allocation acceptance endpoint
-│   │       ├── products/route.ts  # Cluster craft catalogue endpoint
-│   │       ├── voice-parse/route.ts# Kannada transcript parsing & keyword extraction endpoint
-│   │       ├── craft-vision/route.ts# Craft recognition & lighting calibration endpoint
-│   │       ├── chat/route.ts      # Conversational vernacular assistant endpoint
-│   │       └── tts/route.ts       # Kannada speech audio narration endpoint
-│   │
-│   ├── components/                # Modular UI Components
-│   │   ├── layout/                # Persistent chrome
-│   │   │   ├── Navbar.tsx         # Adaptive navigation with role badges & language links
-│   │   │   └── Footer.tsx         # Traditional textured footer with authentic branding
-│   │   ├── home/                  # Homepage Showcases
-│   │   │   └── SpinningAssemblyShowcase.tsx # Scroll-triggered 4-into-1 quadrant craft assembly
-│   │   ├── b2b/                   # Allocation graph, batch rebalancing, shortfall alerts
-│   │   │   └── AllocationGraph.tsx# Visual cluster allocation & standby capacity breakdown
-│   │   ├── impact/                # Fair-Trade Monetization & Supply Chain Simulator
-│   │   │   └── FairTradeSimulatorCard.tsx # 3-way economics calculator (75% wage / 8% platform fee)
-│   │   ├── voice/                 # Multimodal Vernacular Inputs
-│   │   │   ├── KannadaVoiceRecorder.tsx # Web Speech API recorder (kn-IN)
-│   │   │   └── AiPhotoCraftScanner.tsx  # Camera scanner with demo presets & exposure calibration
-│   │   ├── marketplace/           # Storefront Modals & Showcase
-│   │   │   ├── ProductCard.tsx    # Craft listing card with GI tag & pricing preview
-│   │   │   ├── CraftPassportModal.tsx # Prototype Provenance Card with demonstration metadata
-│   │   │   ├── WhyThisPriceModal.tsx  # "Why This Price?" hand labor & cost breakdown
-│   │   │   ├── FairWageShieldModal.tsx# Fair wage pledge & artisan compensation modal
-│   │   │   └── MockCheckoutModal.tsx  # Low-friction retail checkout demo
-│   │   └── shared/                # Heritage UI Accents
-│   │       ├── FolkArtBanner.tsx  # Traditional Karnataka border motif banners
-│   │       ├── FolkArtBorder.tsx  # Decorative tribal and terracotta dividers
-│   │       ├── CraftChatBot.tsx   # Multilingual vernacular assistant widget
-│   │       ├── ScrollReveal.tsx   # Micro-interaction viewport animations
-│   │       └── TiltCard.tsx       # Interactive perspective hover cards
-│   │
-│   ├── lib/                       # Algorithmic Core & Utility Layer
-│   │   ├── engine/                # Core Fulfilment Engine
-│   │   │   ├── types.ts           # Type definitions (Artisan, Order, AllocationResult)
-│   │   │   ├── scoring.ts         # Match score calculation: Sᵢ = 0.45·Aᵢ + 0.35·Tᵢ + 0.20·Lᵢ
-│   │   │   ├── allocator.ts       # Greedy sequential allocator & shortfall detector
-│   │   │   └── recalculator.ts    # Rebalancing engine for capacity drops & standby buffers
-│   │   ├── voice/                 # Vernacular Language Helpers
-│   │   │   ├── kannadaKeywords.ts # Kannada craft dictionary & heuristic fallback parser
-│   │   │   ├── kannadaNumbers.ts  # Bilingual digits & spoken Kannada number translation
-│   │   │   └── playSpeech.ts      # Native Web Speech synthesis player
-│   │   ├── db/                    # Data Layer
-│   │   │   ├── mongodb.ts         # MongoDB-compatible client pool & memory fallback
-│   │   │   ├── models.ts          # MongoDB schemas (Product, Order, Artisan)
-│   │   │   ├── mockData.ts        # Benchmark dataset with seeded scores (Artisans A, B, C, D)
-│   │   │   ├── products.ts        # Pre-seeded Karnataka crafts catalogue
-│   │   │   └── store.ts           # Client-side state synchronization
-│   │   └── utils.ts               # Currency formatting (INR) & classname merger
-│   │
-│   └── styles/
-│       └── globals.css            # Tailwind directives & artisan design tokens
-│
-└── public/
-    ├── download-test-image.html   # Standalone low-light test photo generator
-    └── assets/                    # Craft imagery, cluster photography, and brand assets
+├── vitest.config.ts               # Vitest configuration with @/* path resolution
+├── package.json                   # Scripts: dev, build, lint, typecheck, test, test:e2e, db:migrate
+├── scripts/
+│   ├── db-migrate.mjs             # CLI MongoDB index & schema_migrations v1 runner
+│   ├── run-tests.mjs              # Cross-platform E2E test harness
+│   └── e2e-test-suite.mjs         # End-to-end HTTP page and API verification suite
+└── src/
+    ├── __tests__/                 # Automated Vitest unit & API integration tests
+    ├── app/
+    │   ├── page.tsx               # Landing page & 4-into-1 cluster showcase
+    │   ├── marketplace/page.tsx   # Retail storefront & Craft Passport modals
+    │   ├── b2b/page.tsx           # B2B bulk allocation & capacity recovery console
+    │   ├── impact/page.tsx        # Fair-trade 75/12/5/8 unit economics simulator
+    │   ├── help/page.tsx          # Shipping, returns, privacy, and support policies
+    │   ├── login/page.tsx         # Role switcher (Artisan, Buyer, Admin)
+    │   ├── artisan/
+    │   │   ├── onboard/page.tsx   # Voice onboarding & photo craft scanner
+    │   │   └── inbox/page.tsx     # Artisan work order inbox
+    │   └── api/
+    │       ├── health/route.ts    # Readiness & integration health endpoint
+    │       ├── allocate/route.ts  # Bulk order allocation endpoint
+    │       ├── reallocate/route.ts# Capacity-shock rebalancing endpoint
+    │       ├── orders/route.ts    # Customer order placement & inbox feed
+    │       ├── products/route.ts  # Craft catalogue CRUD endpoint
+    │       ├── voice-parse/route.ts # Multilingual voice/transcript extraction
+    │       ├── craft-vision/route.ts# Multimodal craft image appraisal
+    │       ├── chat/route.ts      # Craft Concierge conversational assistant
+    │       └── tts/route.ts       # Multi-provider Kannada/English audio synthesis
+    ├── components/                # UI components (b2b, home, impact, layout, marketplace, shared, voice)
+    └── lib/
+        ├── ai/                    # Versioned prompts, chat fallbacks, and vision catalog validation
+        ├── db/                    # MongoDB connection, migrations, cached store, and seed catalog
+        ├── engine/                # Pure TypeScript MSI scoring, allocator, and recalculator
+        └── voice/                 # Kannada number/keyword utilities, TTS provider, and audio player
 ```
 
 ---
 
 ## API Specification
 
-### 1. Execute Allocation
-**`POST /api/allocate`**
-
-Computes deterministic order allocation across registered cluster makers.
+### 1. Execute Allocation — `POST /api/allocate`
 
 ```json
 // Request Body
@@ -372,25 +306,7 @@ Computes deterministic order allocation across registered cluster makers.
 }
 ```
 
-### Illustrative Unit Economics (75/12/5/8 Model)
-
-> **Notice:** These calculations represent an **illustrative 75/12/5/8 allocation model** and a **92% illustrative community-retention scenario**, not a measured pilot result.
-
-* **Illustrative 200-Unit Kasuti Benchmark × ₹600 Unit Value** = ₹1,20,000 GMV
-* **75% Illustrative Direct Artisan Wage:** ₹90,000 (₹450/unit allocated directly to participating makers)
-* **12% Illustrative Upfront Raw Material Advance:** ₹14,400 (₹72/unit allocated for upfront inputs)
-* **5% Illustrative SHG Cluster Coordination:** ₹6,000 (₹30/unit for regional quality check and packaging)
-* **8% Platform Coordination Fee:** ₹9,600 (₹48/unit for software coordination and infrastructure)
-* **Total Illustrative Community Retention:** **92% (₹1,10,400)** vs traditional 40–60% middleman cuts.
-* **Interactive Simulator:** Visit `/impact` (or test inside `/b2b`) to dynamically toggle between **Enterprise B2B (200 units)** and **Retail Storefront (5 units)** for instant 3-way supply chain benchmarks.
-* **Dual Revenue Model:**
-  * **Primary (B2B Bulk Orders):** 8% platform coordination fee on completed multi-artisan orders (zero fees for artisans).
-  * **Secondary (B2C Retail Storefront):** 8% platform fee on catalogue transactions.
-
-### 2. Recalculate on Dropout
-**`POST /api/reallocate`**
-
-Triggers capacity recovery when an active maker encounters a capacity constraint.
+### 2. Recalculate on Capacity Drop — `POST /api/reallocate`
 
 ```json
 // Request Body
@@ -415,65 +331,59 @@ Triggers capacity recovery when an active maker encounters a capacity constraint
 }
 ```
 
+### 3. Illustrative Unit Economics (75/12/5/8 Model)
+
+* **200-Unit Kasuti Benchmark × ₹600 Unit Value** = ₹1,20,000 GMV
+* **75% Direct Artisan Wage:** ₹90,000 (₹450/unit allocated directly to makers)
+* **12% Upfront Raw Material Advance:** ₹14,400 (₹72/unit)
+* **5% SHG Cluster Coordination:** ₹6,000 (₹30/unit for quality checks and packaging)
+* **8% Platform Coordination Fee:** ₹9,600 (₹48/unit for software and cloud operations)
+* **Total Community Retention:** **92% (₹1,10,400)**
+
 ---
 
-## Growth Flywheel & Scalability
+## Testing & CI
 
-```text
-Voice Onboarding ──▶ Direct Catalogue Sales ──▶ Coordinated Bulk Capacity ──▶ Higher Rural Inflow ──▶ Cluster Retention
+```bash
+npm run lint        # ESLint checks (next/core-web-vitals)
+npm run typecheck   # Strict TypeScript verification (tsc --noEmit)
+npm test            # Vitest unit & API integration tests (27 tests)
+npm run build       # Production Next.js build
+npm run test:e2e    # Full-stack E2E suite against live Next.js server (22 checks)
+npm run db:migrate  # Idempotent MongoDB index & schema_migrations setup
 ```
 
-* **From Discovery to Coordination:** Ordinary storefronts connect 1 buyer to 1 seller. KalaSamanvaya gives artisans a direct storefront AND coordinates 1 enterprise order across $N$ participating makers.
-* **Craft-Agnostic Core Engine:** The fulfilment algorithm operates on 4 standardized inputs: `[Craft Type] + [Capacity] + [Turnaround] + [Location]`. Extensible to Channapatna toys, Kinnal crafts, and Ilkal weaving post-pilot.
-* **Operational Data Advantage:** Aggregating structured cluster capacity data through active platform operations creates a dependable fulfilment asset that standard marketplaces lack.
+Continuous integration runs automatically on pushes and pull requests via [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ---
 
 ## Local Development Setup
 
 ### Prerequisites
-* **Node.js:** v18.0.0 or higher
-* **Package Manager:** npm or yarn
-* **Supported Browser:** Google Chrome, Microsoft Edge (for Web Speech `kn-IN` support)
+* **Node.js:** v20.0.0 or higher (v18+ supported)
+* **Package Manager:** npm
+* **Supported Browser:** Google Chrome or Microsoft Edge (for Web Speech `kn-IN` support)
 
-### Installation Steps
+### Installation
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/anoopcodehack/KalaSamanvaya.git
-   cd KalaSamanvaya
-   ```
+```bash
+git clone https://github.com/anoopcodehack/KalaSamanvaya.git
+cd KalaSamanvaya
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-2. **Install project dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Configure environment:**
-   ```bash
-   cp .env.example .env.local
-   ```
-
-4. **Start local development server:**
-   ```bash
-   npm run dev
-   ```
-
-5. **Access application:**
-   Navigate to [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Team — MIDDLEWARE MAFIA
+## Contributors
 
-* **Hackathon:** DEVHACK 2026 — Problem Statement 4.2: Digital Market Access for Local Artisans
-* **Institution:** Sahyadri College of Engineering & Management, Mangaluru
-* **Team Members**
-* **ANOOP - A** 
-* **MUHAMMAD ASHATH** 
-* **PRAJNA K V** 
-* **PRATHEEKSHA K** 
- 
+* **Anoop A**
+* **Muhammad Ashath**
+* **Prajna K V**
+* **Pratheeksha K**
 
 ---
 
@@ -485,5 +395,5 @@ This project is open-source and licensed under the [MIT License](LICENSE).
 
 <div align="center">
   <sub>"We are not replacing the artisan. We are making fragmented artisan capacity enterprise-ready."</sub><br>
-  <sub>KalaSamanvaya • Coordinated Supply Chain Infrastructure for Indian Artisans</sub>
+  <sub>KalaSamanvaya • Coordinated Supply Chain Infrastructure for Artisans</sub>
 </div>
