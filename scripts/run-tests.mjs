@@ -1,5 +1,6 @@
-import { spawn, execSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import net from "node:net";
+import path from "node:path";
 
 async function getAvailablePort(startPort = 3100) {
   for (let port = startPort; port < startPort + 50; port++) {
@@ -22,10 +23,14 @@ async function run() {
 
   console.log(`Starting Next.js production server on dynamic free port ${PORT}...`);
 
-  const serverProcess = spawn("npx.cmd", ["next", "start", "-p", String(PORT)], {
+  const nextBin = path.resolve(process.cwd(), "node_modules", "next", "dist", "bin", "next");
+  const serverProcess = spawn(process.execPath, [nextBin, "start", "-p", String(PORT)], {
     stdio: ["ignore", "pipe", "pipe"],
-    shell: true,
     env: { ...process.env, PORT: String(PORT) },
+  });
+
+  serverProcess.on("error", (err) => {
+    console.error("[Next.js Server] Failed to spawn:", err);
   });
 
   serverProcess.stdout.on("data", (d) => {
